@@ -1,0 +1,65 @@
+name: Build and publish Gift Offer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/configure-pages@v5
+        id: pages
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: ton-blockchain/setup-acton@0f9f436843d740466cae2d7411ff59072dde942e
+        with:
+          version: '1.2.1'
+
+      - name: Fetch original Telegram contract
+        run: |
+          git clone --depth 1 https://github.com/TelegramMessenger/gift-market.git upstream
+          git -C upstream rev-parse HEAD
+
+      - name: Compile NftOffer
+        working-directory: upstream
+        run: acton build NftOffer
+
+      - name: Build static frontend
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          npm install --no-audit --no-fund
+          npm run check
+          npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy
