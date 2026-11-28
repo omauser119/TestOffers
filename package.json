@@ -1,9 +1,9 @@
 {
   "name": "gift-offer-pages",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "scripts": {"build": "node scripts/build.mjs", "check": "node --check app.mjs && node --check scripts/build.mjs"},
-  "dependencies": {"@ton/core": "0.62.0", "@tonconnect/ui": "2.0.2", "buffer": "6.0.3", "process": "0.11.10"},
+  "dependencies": {"@ton/core": "0.62.0", "@tonconnect/ui": "latest", "buffer": "6.0.3", "process": "0.11.10"},
   "devDependencies": {"esbuild": "0.25.0"}
 }
